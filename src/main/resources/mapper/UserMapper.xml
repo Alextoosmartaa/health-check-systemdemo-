@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.beyouself.health.mapper.UserMapper">
+    <select id="findUserByInfo" resultType="com.beyouself.health.pojo.HUser">
+        select * from h_user
+        <where>
+            <if test="userVO.account !=null and userVO.account!=''">
+                and account =#{userVO.account}
+            </if>
+            <if test="userVO.name !=null and userVO.name!=''">
+                and name like concat('%',#{userVO.name},'%')
+            </if>
+            <if test="userVO.status !=null and userVO.status!=''">
+                and status =#{userVO.status}
+            </if>
+            and status != '2'
+        </where>
+        order by id desc
+        limit #{userVO.currentPage},#{userVO.pageSize}
+                </select>
+    <select id="getcount" resultType="java.lang.Integer">
+        select count(*) from h_user
+        <where>
+            <if test="userVO.account !=null and userVO.account!=''">
+                and account =#{userVO.account}
+            </if>
+            <if test="userVO.name !=null and userVO.name!=''">
+                and name like concat('%',#{userVO.name},'%')
+            </if>
+            <if test="userVO.status !=null and userVO.status!=''">
+                and status =#{userVO.status}
+            </if>
+            and status != '2'
+        </where>
+    </select>
+    <select id="getage" resultType="com.beyouself.health.VO.UserAgeGroupVO">
+        SELECT
+            CASE
+                WHEN user_age &lt; 18 THEN '18岁以下'
+                WHEN user_age BETWEEN 18 AND 30 THEN '18-30岁'
+                WHEN user_age BETWEEN 31 AND 45 THEN '31-45岁'
+                WHEN user_age BETWEEN 46 AND 60 THEN '46-60岁'
+                WHEN user_age &gt; 60 THEN '60岁以上'
+                ELSE '未知年龄段'
+                END AS name,
+            COUNT(*) AS value
+        FROM
+            (
+                -- 子查询：MySQL专属方式计算用户周岁年龄（自动判断生日是否已过）
+                SELECT
+                    TIMESTAMPDIFF(YEAR, birthday, CURDATE()) AS user_age
+                FROM
+                    h_user
+                WHERE
+                    birthday IS NOT NULL
+                  AND birthday &lt;= CURDATE()
+            ) AS user_age_temp
+        GROUP BY
+            CASE
+                WHEN user_age &lt; 18 THEN '18岁以下'
+                WHEN user_age BETWEEN 18 AND 30 THEN '18-30岁'
+                WHEN user_age BETWEEN 31 AND 45 THEN '31-45岁'
+                WHEN user_age BETWEEN 46 AND 60 THEN '46-60岁'
+                WHEN user_age &gt; 60 THEN '60岁以上'
+                ELSE '未知年龄段'
+                END
+        ORDER BY
+            CASE
+                WHEN user_age &lt; 18 THEN 1
+                WHEN user_age BETWEEN 18 AND 30 THEN 2
+                WHEN user_age BETWEEN 31 AND 45 THEN 3
+                WHEN user_age BETWEEN 46 AND 60 THEN 4
+                WHEN user_age &gt; 60 THEN 5
+                ELSE 6
+                END
+    </select>
+</mapper>

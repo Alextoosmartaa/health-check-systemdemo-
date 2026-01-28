@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.beyouself.health.mapper.ProjectMapper">
+    <insert id="addProject" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO h_project ( name, dept_id, price, status, code, description)
+        VALUES (#{hProject.name},#{hProject.deptId},#{hProject.price},#{hProject.status},#{hProject.code},#{hProject.description})
+    </insert>
+    <insert id="addProjectItem">
+        insert into h_item_project (item_id, project_id)values
+        <foreach collection="items" item="item" separator=",">
+            (#{item},#{projectId})
+        </foreach>
+    </insert>
+    <select id="getProjectByInfo" resultType="com.beyouself.health.pojo.HProject">
+        select * from h_project
+        <where>
+            <!-- 科室ID筛选 -->
+            <if test="projectVO.deptId != null and projectVO.deptId != ''">
+                and dept_id = #{projectVO.deptId}
+            </if>
+            <!-- 项目名称模糊搜索 -->
+            <if test="projectVO.projectName != null and projectVO.projectName != ''">
+                and name like concat('%', #{projectVO.projectName}, '%')
+            </if>
+            <!-- 最低价格筛选 -->
+            <if test="projectVO.minprice != null">
+                and price &gt;= #{projectVO.minprice}
+            </if>
+            <!-- 最高价格筛选 -->
+            <if test="projectVO.maxprice != 0.0">
+                and price &lt;= #{projectVO.maxprice}
+            </if>
+            <!-- 保留原状态排除条件 -->
+            and status != '2'
+        </where>
+        order by id desc
+        <!-- 分页参数（使用projectVO中的currentPage、pageSize） -->
+        limit #{projectVO.currentPage}, #{projectVO.pageSize}
+                    </select>
+    <select id="getcount" resultType="java.lang.Integer">
+        select count(*) from h_project
+        <where>
+            <!-- 科室ID筛选 -->
+            <if test="projectVO.deptId != null and projectVO.deptId != ''">
+                and dept_id = #{projectVO.deptId}
+            </if>
+            <!-- 项目名称模糊搜索 -->
+            <if test="projectVO.projectName != null and projectVO.projectName != ''">
+                and name like concat('%', #{projectVO.projectName}, '%')
+            </if>
+            <!-- 最低价格筛选 -->
+            <if test="projectVO != null and projectVO.minprice != null and projectVO.minprice > 0.0">
+                and price &gt;= #{projectVO.minprice}
+            </if>
+
+            <!-- 最高价格筛选：非 null 且 > 0.0 才生效 -->
+            <if test="projectVO != null and projectVO.maxprice != null and projectVO.maxprice > 0.0">
+                and price &lt;= #{projectVO.maxprice}
+            </if>
+            <!-- 保留原状态排除条件 -->
+            and status != '2'
+        </where>
+
+        <!-- 分页参数（使用projectVO中的currentPage、pageSize） -->
+
+    </select>
+    <select id="getItemListById" resultType="java.lang.String">
+        SELECT
+            hi.name
+        FROM
+            h_item_project hip
+                INNER JOIN
+            h_item hi ON hip.item_id = hi.id
+        WHERE
+            hip.project_id = #{id}
+    </select>
+</mapper>

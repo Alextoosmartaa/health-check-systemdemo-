@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.beyouself.health.mapper.DepartmentMapper">
+
+    <select id="findUserByInfo" resultType="com.beyouself.health.pojo.HDepartment">
+        select * from h_department
+        <where>
+            <if test="deptVO.name !=null and deptVO.name!=''">
+                and name like concat('%',#{deptVO.name},'%')
+            </if>
+            and status !='2'
+        </where>
+
+        limit #{deptVO.currentPage},#{deptVO.pageSize}
+    </select>
+    <select id="getcount" resultType="java.lang.Integer">
+        select count(*) from h_department
+        <where>
+            <if test="deptVO.name !=null and deptVO.name!=''">
+                and name like concat('%',#{deptVO.name},'%')
+            </if>
+            and status !='2'
+        </where>
+
+    </select>
+</mapper>
